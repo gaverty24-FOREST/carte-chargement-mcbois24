@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORETIA — Carte de chargement MC BOIS 24</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/leaflet.fullscreen.css" />
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; font-family: system-ui, -apple-system, sans-serif; }
+#map { height: 100%; width: 100%; }
+
+/* Panneau d'information en haut à droite — repliable */
+.info-panel {
+  position: absolute; top: 10px; right: 10px; z-index: 1000;
+  background: white; border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  max-width: 320px; font-size: 13px;
+  overflow: hidden;
+  max-height: 90vh;
+  transition: max-height 0.3s ease;
+}
+.info-panel.collapsed { max-height: 42px; }
+.info-panel.collapsed .info-panel-body { display: none; }
+.info-panel-header {
+  background: #2d5016; color: white;
+  padding: 10px 15px; font-size: 14px; font-weight: bold;
+  cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+}
+.info-panel-header .toggle-icon { font-size: 16px; transition: transform 0.3s; }
+.info-panel.collapsed .info-panel-header .toggle-icon { transform: rotate(180deg); }
+.info-panel-body { padding: 12px 15px; overflow-y: auto; max-height: calc(90vh - 42px); }
+.info-panel-body h4 { font-size: 13px; color: #2d5016; margin-bottom: 4px; }
+.info-panel-body p { margin: 2px 0; line-height: 1.4; }
+.info-panel-body .gps { font-family: monospace; background: #f5f5f5; padding: 2px 6px; border-radius: 3px; font-size: 12px; }
+.info-panel-body .tel { font-weight: bold; color: #1565c0; }
+.site-entry { border-bottom: 1px solid #eee; padding: 8px 0; }
+.site-entry:last-child { border-bottom: none; }
+.site-num {
+  display: inline-block; width: 22px; height: 22px; border-radius: 50%;
+  background: #d32f2f; color: white; text-align: center;
+  font-size: 12px; font-weight: bold; line-height: 22px;
+  margin-right: 6px; vertical-align: middle;
+}
+.site-name { font-weight: bold; color: #2d5016; vertical-align: middle; }
+.essence-row { margin-left: 28px; font-size: 12px; color: #555; }
+
+/* Bouton imprimer en haut à gauche */
+.print-btn {
+  position: absolute; top: 10px; left: 60px; z-index: 1000;
+  background: #2d5016; color: white; border: none;
+  border-radius: 8px; padding: 8px 14px; font-size: 13px;
+  font-weight: bold; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  display: flex; align-items: center; gap: 5px;
+}
+.print-btn:hover { background: #3d6020; }
+
+.leaflet-control-layers { font-size: 13px; }
+
+/* Impression */
+@media print {
+  .info-panel { display: none; }
+  .print-btn { display: none; }
+  .leaflet-control-container { display: none; }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .info-panel { max-width: 200px; font-size: 12px; }
+  .info-panel-header { font-size: 13px; padding: 8px 10px; }
+  .info-panel-body { padding: 8px 10px; }
+}
+</style>
+</head>
+<body>
+
+<div class="info-panel" id="infoPanel">
+  <div class="info-panel-header" onclick="togglePanel()">
+    <span>🪵 Carte de chargement — MC BOIS 24</span>
+    <span class="toggle-icon">▼</span>
+  </div>
+  <div class="info-panel-body">
+    <p><strong>Vendeur :</strong> EURL FORETIA</p>
+    <p><strong>Acheteur :</strong> MC BOIS 24 — M. Martial CHANUT</p>
+    <p><strong>Produit :</strong> Bois de chauffage calibré 2 m et 4 m</p>
+    <p><strong>Contact :</strong> <span class="tel">06.87.49.07.32</span></p>
+    <p style="margin-top: 6px; font-size: 12px; color: #888;">Cliquez sur un point rouge pour le détail.</p>
+
+    <div class="site-entry">
+      <span class="site-num">1</span><span class="site-name">Chassaigne</span>
+      <p class="essence-row">Chêne 2 m — 52 st</p>
+      <p class="essence-row">Charme 2 m — 30 st</p>
+      <p class="gps" style="margin-left:28px;">45.259851, 0.254544</p>
+    </div>
+
+    <div class="site-entry">
+      <span class="site-num">2</span><span class="site-name">La Gilardie</span>
+      <p class="essence-row">Chêne 4 m — 25 st</p>
+      <p class="essence-row">Chêne 2 m — 5 st</p>
+      <p class="gps" style="margin-left:28px;">45.176431, 0.171669</p>
+    </div>
+
+    <div class="site-entry">
+      <span class="site-num">3</span><span class="site-name">Les Gresses (nord)</span>
+      <p class="essence-row">Chêne 4 m — 50 st</p>
+      <p class="gps" style="margin-left:28px;">45.168691, 0.230342</p>
+    </div>
+
+    <div class="site-entry">
+      <span class="site-num">4</span><span class="site-name">Les Gresses (sud)</span>
+      <p class="essence-row">Chêne Rouge d'Amérique 4 m — 50 st</p>
+      <p class="essence-row">Chêne Rouge d'Amérique 2 m — 20 st</p>
+      <p class="gps" style="margin-left:28px;">45.165555, 0.221368</p>
+    </div>
+
+    <p style="margin-top: 8px; text-align: right; font-weight: bold; color: #2d5016;">Total : ~232 stères</p>
+  </div>
+</div>
+
+<div id="map"></div>
+
+<button class="print-btn" onclick="window.print()">🖨️ Imprimer</button>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/Leaflet.fullscreen.min.js"></script>
+<script>
+
+// ── Replier / déplier le panneau d'info ──
+function togglePanel() {
+  document.getElementById('infoPanel').classList.toggle('collapsed');
+}
+
+// ── 4 points de chargement du bon de commande BC-2026-MCBOIS24-01 ──
+const sites = [
+  {
+    num: 1,
+    nom: 'Chassaigne',
+    commune: 'Saint-Aulaye-Puymangou',
+    lat: 45.259851, lon: 0.254544,
+    details: [
+      { essence: 'Chêne', long: '2 m', volume: '52 st' },
+      { essence: 'Charme', long: '2 m', volume: '30 st' }
+    ]
+  },
+  {
+    num: 2,
+    nom: 'La Gilardie',
+    commune: 'Saint-Aulaye-Puymangou',
+    lat: 45.176431, lon: 0.171669,
+    details: [
+      { essence: 'Chêne', long: '4 m', volume: '25 st' },
+      { essence: 'Chêne', long: '2 m', volume: '5 st' }
+    ]
+  },
+  {
+    num: 3,
+    nom: 'Les Gresses (nord)',
+    commune: 'Échourgnac',
+    lat: 45.168691, lon: 0.230342,
+    details: [
+      { essence: 'Chêne', long: '4 m', volume: '50 st' }
+    ]
+  },
+  {
+    num: 4,
+    nom: 'Les Gresses (sud)',
+    commune: 'Échourgnac',
+    lat: 45.165555, lon: 0.221368,
+    details: [
+      { essence: "Chêne Rouge d'Amérique", long: '4 m', volume: '50 st' },
+      { essence: "Chêne Rouge d'Amérique", long: '2 m', volume: '20 st' }
+    ]
+  }
+];
+
+// ── Centre approximatif de la zone ──
+const centerLat = (45.259851 + 45.165555) / 2;
+const centerLon = (0.254544 + 0.221368) / 2;
+
+const map = L.map('map', { fullscreenControl: true }).setView([centerLat, centerLon], 13);
+
+// ── Fonds de carte ──
+const fonds = {
+  'Plan IGN': L.tileLayer('https://data.geopf.fr/wmts?&REQUEST=GetTile&SERVICE=WMTS&VERSION=1.0.0&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png', {
+    attribution: '© IGN — Géoplateforme', maxZoom: 19
+  }),
+  'Photos aériennes': L.tileLayer('https://data.geopf.fr/wmts?&REQUEST=GetTile&SERVICE=WMTS&VERSION=1.0.0&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg', {
+    attribution: '© IGN — Géoplateforme', maxZoom: 19
+  }),
+  'OpenStreetMap': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap', maxZoom: 19
+  })
+};
+
+fonds['Plan IGN'].addTo(map);
+
+// ── Overlay cadastre ──
+const cadastre = L.tileLayer('https://data.geopf.fr/wmts?&REQUEST=GetTile&SERVICE=WMTS&VERSION=1.0.0&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&LAYER=CADASTRALPARCELS.PARCELLAIRE_EXPRESS&STYLE=normal&FORMAT=image/png', {
+  attribution: '© IGN — Cadastre', maxZoom: 19
+});
+
+L.control.layers(fonds, {
+  'Cadastre': cadastre
+}, { position: 'topleft' }).addTo(map);
+
+cadastre.addTo(map);
+
+// ── Icône marqueur numéroté ──
+function makeIcon(num) {
+  return L.divIcon({
+    className: 'custom-marker',
+    html: '<div style="background:#d32f2f;color:white;width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.4);border:3px solid white;"><span style="transform:rotate(45deg);font-size:15px;font-weight:bold;">' + num + '</span></div>',
+    iconSize: [34, 34],
+    iconAnchor: [17, 34],
+    popupAnchor: [0, -36]
+  });
+}
+
+// ── Ajout des marqueurs ──
+const markers = [];
+
+sites.forEach(function(site) {
+  var popupHtml = '<div style="font-size:14px;line-height:1.5;">'
+    + '<b style="color:#2d5016;font-size:15px;">📍 ' + site.nom + '</b><br>'
+    + '<i>' + site.commune + '</i><br>'
+    + '<span style="font-family:monospace;font-size:12px;background:#f5f5f5;padding:2px 6px;border-radius:3px;">' + site.lat + ', ' + site.lon + '</span>'
+    + '<hr style="margin:6px 0;border:none;border-top:1px solid #eee;">'
+    + '<table style="font-size:13px;border-collapse:collapse;">'
+    + '<tr><th style="text-align:left;padding:2px 8px 2px 0;">Essence</th><th style="text-align:left;padding:2px 8px 2px 0;">Long.</th><th style="text-align:right;padding:2px 0;">Volume</th></tr>';
+
+  site.details.forEach(function(d) {
+    popupHtml += '<tr><td style="padding:2px 8px 2px 0;">' + d.essence + '</td><td style="padding:2px 8px 2px 0;">' + d.long + '</td><td style="text-align:right;padding:2px 0;font-weight:bold;">' + d.volume + '</td></tr>';
+  });
+
+  popupHtml += '</table>'
+    + '<hr style="margin:6px 0;border:none;border-top:1px solid #eee;">'
+    + '<a href="https://www.google.com/maps/dir/?api=1&destination=' + site.lat + ',' + site.lon + '" target="_blank" style="color:#1565c0;font-size:13px;text-decoration:none;">🧭 Itinéraire Google Maps →</a>'
+    + '</div>';
+
+  var marker = L.marker([site.lat, site.lon], { icon: makeIcon(site.num) })
+    .addTo(map)
+    .bindPopup(popupHtml);
+
+  markers.push(marker);
+});
+
+// ── Ajuster la vue pour voir tous les points ──
+var group = L.featureGroup(markers);
+map.fitBounds(group.getBounds().pad(0.25));
+
+// ── Échelle ──
+L.control.scale({ imperial: false, metric: true, position: 'bottomright' }).addTo(map);
+
+</script>
+</body>
+</html>
